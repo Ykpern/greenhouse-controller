@@ -8,20 +8,30 @@ A basic closed-loop controller needs stable decisions when sensor readings cross
 
 The controller updates virtual actuators using high/low thresholds. The replay reports duty and transitions. The independent actuator model preserves state until the opposite threshold is crossed and counts switches, exposing how hysteresis avoids unnecessary toggling.
 
+### Fan and pump hysteresis
+
+The independent actuator guard retains an existing state while a reading stays between its on and off thresholds.
+
 ```mermaid
 flowchart TD
-    A["Temperature and soil samples"]
-    B["Replay fan and pump control"]
-    C["Count hysteretic transitions"]
-    D["Actuator duty report"]
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E["CLI or local HTTP response"]
+    A["Temperature and soil reading"] --> B["Select fan or pump guard"]
+    B --> C["Use fan 28/25 or pump 25/45 thresholds"]
+    C --> D{"Actuator currently active?"}
+    D -->|Yes| E{"Clear threshold crossed?"}
+    E -->|Yes| F["Switch off"]
+    E -->|No| G["Keep active"]
+    D -->|No| H{"Activation threshold crossed?"}
+    H -->|Yes| I["Switch on"]
+    H -->|No| J["Keep inactive"]
+    F --> K["Record switch and resulting state"]
+    I --> K
+    G --> L["Record resulting state"]
+    J --> L
+    K --> M{"More guards or samples?"}
+    L --> M
+    M -->|Yes| B
+    M -->|No| N["Fan/pump switch counts and pump-on steps"]
 ```
-
-The two branches use the same input. `actuator_hysteresis.py` contributes its own findings to the report assembled by `greenhouse_simulation.py`, so the results can be inspected side by side.
 
 ## Getting started
 
