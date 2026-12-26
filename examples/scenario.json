@@ -1,0 +1,16 @@
+{
+  "samples": [
+    {
+      "temperature": 30,
+      "soil": 20
+    },
+    {
+      "temperature": 27,
+      "soil": 40
+    },
+    {
+      "temperature": 25,
+      "soil": 60
+    }
+  ]
+}
